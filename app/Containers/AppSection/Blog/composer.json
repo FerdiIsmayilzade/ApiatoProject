@@ -1,0 +1,6 @@
+{
+    "name": "apiato/blog",
+    "description": "Blog Container",
+    "type": "apiato-container",
+    "require": {}
+}

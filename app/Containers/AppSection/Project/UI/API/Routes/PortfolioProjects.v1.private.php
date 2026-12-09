@@ -1,0 +1,26 @@
+<?php
+use App\Containers\AppSection\Project\UI\API\Controllers\ManageProjectController;
+use App\Containers\AppSection\Blog\UI\API\Controllers\ManageBlogController;
+use App\Containers\AppSection\Profile\UI\API\Controllers\ManageProfileController;
+use App\Containers\AppSection\Resume\UI\API\Controllers\ManageResumeController;
+use App\Containers\AppSection\Contact\UI\API\Controllers\ManageContactController;
+use App\Containers\AppSection\Project\Middleware\EnsurePortfolioAdmin;
+use Illuminate\Support\Facades\Route;
+$admin = ['auth:api', EnsurePortfolioAdmin::class];
+Route::post('projects', [ManageProjectController::class, 'store'])->middleware($admin);
+Route::patch('projects/{id}', [ManageProjectController::class, 'update'])->whereNumber('id')->middleware($admin);
+Route::delete('projects/{id}', [ManageProjectController::class, 'destroy'])->whereNumber('id')->middleware($admin);
+Route::post('blogs', [ManageBlogController::class, 'store'])->middleware($admin);
+Route::patch('blogs/{id}', [ManageBlogController::class, 'update'])->whereNumber('id')->middleware($admin);
+Route::delete('blogs/{id}', [ManageBlogController::class, 'destroy'])->whereNumber('id')->middleware($admin);
+Route::post('portfolio-profile', [ManageProfileController::class, 'store'])->middleware($admin);
+Route::patch('portfolio-profile/{id}', [ManageProfileController::class, 'update'])->whereNumber('id')->middleware($admin);
+Route::delete('portfolio-profile/{id}', [ManageProfileController::class, 'destroy'])->whereNumber('id')->middleware($admin);
+Route::post('resume', [ManageResumeController::class, 'store'])->middleware($admin);
+Route::patch('resume/{id}', [ManageResumeController::class, 'update'])->whereNumber('id')->middleware($admin);
+Route::delete('resume/{id}', [ManageResumeController::class, 'destroy'])->whereNumber('id')->middleware($admin);
+Route::post('contacts', [ManageContactController::class, 'store']);
+Route::get('contacts', [ManageContactController::class, 'index'])->middleware($admin);
+Route::get('contacts/{id}', [ManageContactController::class, 'show'])->whereNumber('id')->middleware($admin);
+Route::patch('contacts/{id}', [ManageContactController::class, 'update'])->whereNumber('id')->middleware($admin);
+Route::delete('contacts/{id}', [ManageContactController::class, 'destroy'])->whereNumber('id')->middleware($admin);

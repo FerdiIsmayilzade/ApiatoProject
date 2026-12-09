@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Containers\AppSection\Contact\Tasks;
+
+use App\Containers\AppSection\Contact\Data\Repositories\ContactRepository;
+use App\Containers\AppSection\Contact\Models\Contact;
+use App\Ship\Parents\Tasks\Task as ParentTask;
+
+final class FindContactByIdTask extends ParentTask
+{
+    public function __construct(
+        private readonly ContactRepository $repository,
+    ) {
+    }
+
+    public function run($id): Contact
+    {
+        return $this->repository->findOrFail($id);
+    }
+}
