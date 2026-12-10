@@ -18,6 +18,8 @@ if (root) {
     const liveIndicator = document.querySelector('.chat-live-indicator');
     const messageIds = new Set();
     const deletedMessageIds = new Set();
+    const confirmedDeletedMessageIds = new Set();
+    const deletingMessageIds = new Set();
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
     let activeConversation = null;
     let activeChannel = null;
@@ -222,19 +224,35 @@ if (root) {
     };
 
     const deleteMessage = async message => {
-        if (!window.confirm('Delete this message? This cannot be undone.')) return;
-        showStatus('Deleting message…');
+        const messageId = Number(message.id);
+        if (deletingMessageIds.has(messageId) || deletedMessageIds.has(messageId)) return;
+
+        deletingMessageIds.add(messageId);
+        const row = messageRow(messageId);
+        const nextSibling = row?.nextSibling ?? null;
+        removeMessage(messageId);
+        showStatus('');
         try {
-            await request(deleteUrl(activeConversation.id, message.id), {
+            await request(deleteUrl(activeConversation.id, messageId), {
                 method: 'DELETE',
                 headers: { 'X-CSRF-TOKEN': csrfToken },
             });
-            removeMessage(message.id);
-            showStatus('');
-            await loadConversations();
+            confirmedDeletedMessageIds.add(messageId);
         } catch (error) {
+            if (!confirmedDeletedMessageIds.has(messageId)) {
+                deletedMessageIds.delete(messageId);
+                messageIds.add(messageId);
+                if (row && !row.isConnected) {
+                    if (nextSibling?.parentNode === messagesElement) messagesElement.insertBefore(row, nextSibling);
+                    else messagesElement.append(row);
+                }
+            }
             showStatus(error.message, true);
+            return;
+        } finally {
+            deletingMessageIds.delete(messageId);
         }
+        loadConversations().catch(error => showStatus(error.message, true));
     };
 
     const appendMessage = message => {
@@ -318,7 +336,10 @@ if (root) {
                 loadConversations().catch(() => {});
             })
             .listen('.message.deleted', event => {
-                if (Number(event.message.conversation_id) === Number(activeConversation?.id)) removeMessage(event.message.id);
+                if (Number(event.message.conversation_id) === Number(activeConversation?.id)) {
+                    confirmedDeletedMessageIds.add(Number(event.message.id));
+                    removeMessage(event.message.id);
+                }
                 loadConversations().catch(() => {});
             })
             .error(() => showStatus('Live connection authorization failed. Refresh and sign in again.', true));
@@ -335,6 +356,7 @@ if (root) {
         activeConversation = conversation;
         messageIds.clear();
         deletedMessageIds.clear();
+        confirmedDeletedMessageIds.clear();
         messagesElement.replaceChildren();
         emptyState.hidden = true;
         activePanel.hidden = false;
