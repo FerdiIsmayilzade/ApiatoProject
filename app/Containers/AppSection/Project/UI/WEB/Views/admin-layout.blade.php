@@ -17,6 +17,7 @@
             <a href="/admin/profile">Profile</a>
             <a href="/admin/resume">Resume</a>
             <a href="/admin/contacts">Inbox</a>
+            <a href="{{ route('chat.index') }}">Chat</a>
             <a href="/">View website</a>
         </nav>
         <form method="post" action="/logout">@csrf<button class="logout" type="submit">Sign out</button></form>

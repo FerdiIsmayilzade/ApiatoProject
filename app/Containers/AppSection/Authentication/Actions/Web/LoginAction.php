@@ -2,6 +2,7 @@
 
 namespace App\Containers\AppSection\Authentication\Actions\Web;
 
+use App\Containers\AppSection\Authorization\Enums\Role as RoleEnum;
 use App\Ship\Parents\Actions\Action as ParentAction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +21,11 @@ final class LoginAction extends ParentAction
         if (Auth::guard('web')->attempt($credentials, $remember)) {
             session()?->regenerate();
 
-            return redirect()->intended();
+            $user = Auth::guard('web')->user();
+
+            return $user->hasRole(RoleEnum::SUPER_ADMIN, 'web')
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('chat.index');
         }
 
         return back()->withErrors([

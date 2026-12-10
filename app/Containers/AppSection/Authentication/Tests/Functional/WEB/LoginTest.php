@@ -21,6 +21,8 @@ final class LoginTest extends WebTestCase
             'password' => 'youShallNotPass',
         ]);
 
+        $this->get('/admin')->assertRedirect();
+
         $response = $this
             ->post(action(LoginController::class), [
                 'email' => $user->email,
@@ -29,8 +31,33 @@ final class LoginTest extends WebTestCase
             ])
         ;
 
-        $response->assertRedirect(action(HomePageController::class));
+        $response->assertRedirect(route('chat.index'));
         $this->assertAuthenticatedAs($user, 'web');
+        $this->get('/chat')
+            ->assertOk()
+            ->assertSee('href="' . route('chat.index') . '"', false);
+        $this->get(route('admin.dashboard'))->assertForbidden();
+    }
+
+    public function testSuperAdminIsRedirectedToAdminDashboardAfterLogin(): void
+    {
+        $admin = User::factory()->superAdmin()->createOne([
+            'email' => 'admin@example.test',
+            'password' => 'youShallNotPass',
+        ]);
+
+        $this->get('/admin')->assertRedirect();
+
+        $response = $this->post(action(LoginController::class), [
+            'email' => $admin->email,
+            'password' => 'youShallNotPass',
+        ]);
+
+        $response->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticatedAs($admin, 'web');
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('href="' . route('chat.index') . '"', false);
     }
 
     public function testCanLoginViaRememberCookie(): void

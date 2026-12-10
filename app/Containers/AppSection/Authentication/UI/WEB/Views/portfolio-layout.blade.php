@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101827">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="@yield('meta_description', 'Personal portfolio, selected work, and writing.')">
     <title>@yield('title', 'Folio — Personal Portfolio')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +25,7 @@
                 <a href="/#capabilities">Capabilities</a>
             <a href="{{ route('portfolio.blog.index') }}">Blog</a>
                 <a href="{{ route('portfolio.resume') }}">Resume</a>
+                @auth('web')<a href="{{ route('chat.index') }}">Chat</a>@endauth
                 <a href="/#about">About</a>
                 <a class="nav-contact" href="/#contact">Let’s talk <span aria-hidden="true">↗</span></a>
             </nav>
